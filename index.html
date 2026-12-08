@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Практикум: Термохимия</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap');
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .font-mono-math {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    sub {
+      font-size: 0.72em;
+      line-height: 0;
+      position: relative;
+      vertical-align: baseline;
+      bottom: -0.25em;
+      font-weight: 700;
+    }
+    sup {
+      font-size: 0.72em;
+      line-height: 0;
+      position: relative;
+      vertical-align: baseline;
+      top: -0.35em;
+      font-weight: 700;
+    }
+    .canvas-paint {
+      touch-action: none;
+      cursor: crosshair;
+      display: block;
+      width: 100%;
+      background-color: #ffffff;
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; }
+      .print-page { display: block !important; }
+      .step-screen { display: none !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between text-slate-800 text-sm">
+
+  <!-- ================= TOP COMPACT BAR ================= -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-xs px-3 py-2 no-print">
+    <div class="max-w-6xl mx-auto flex items-center justify-between gap-2">
+      
+      <!-- Brand & Step indicator -->
+      <div class="flex items-center gap-2">
+        <div class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center font-bold text-sm shadow-xs shrink-0">
+          🔥
+        </div>
+        <div class="leading-tight">
+          <div class="flex items-center gap-1.5">
+            <span id="badgeStep" class="text-[11px] font-bold px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800">Шаг 1 из 5</span>
+            <span id="stepTitleHeader" class="text-xs sm:text-sm font-bold text-slate-900 truncate max-w-[220px] sm:max-w-md">
+              Термодинамика в закрытой колбе
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stepper buttons + Actions -->
+      <div class="flex items-center gap-1 sm:gap-2">
+        <div class="flex items-center gap-1 bg-slate-100 p-0.5 rounded-lg border border-slate-200">
+          <button type="button" onclick="goToStep(1)" id="btnStepNav_1" class="w-7 h-7 text-xs font-bold rounded bg-indigo-600 text-white shadow-xs">1</button>
+          <button type="button" onclick="goToStep(2)" id="btnStepNav_2" class="w-7 h-7 text-xs font-bold rounded text-slate-700 hover:bg-white">2</button>
+          <button type="button" onclick="goToStep(3)" id="btnStepNav_3" class="w-7 h-7 text-xs font-bold rounded text-slate-700 hover:bg-white">3</button>
+          <button type="button" onclick="goToStep(4)" id="btnStepNav_4" class="w-7 h-7 text-xs font-bold rounded text-slate-700 hover:bg-white">4</button>
+          <button type="button" onclick="goToStep(5)" id="btnStepNav_5" class="w-7 h-7 text-xs font-bold rounded text-slate-700 hover:bg-white">5</button>
+          <button type="button" onclick="goToStep(6)" id="btnStepNav_6" class="px-2 h-7 text-xs font-bold rounded text-emerald-800 hover:bg-emerald-100 border border-emerald-300 ml-0.5 flex items-center gap-1">
+            <span>Отчет</span>
+          </button>
+        </div>
+
+        <button type="button" onclick="toggleCalc()" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 border border-slate-300 rounded-lg text-xs font-semibold flex items-center gap-1 text-slate-700">
+          <span>🧮</span><span class="hidden sm:inline">Калькулятор</span>
+        </button>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- ================= WORKSPACE CONTAINER ================= -->
+  <main class="w-full max-w-6xl mx-auto px-3 sm:px-4 py-2.5 sm:py-3.5 flex-grow">
+
+    <!-- ================= STEP 1: ТЕРМОДИНАМИКА ================= -->
+    <section id="step_1" class="step-screen bg-white border border-slate-200 rounded-xl p-4 sm:p-5 shadow-xs">
+      <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-2.5 mb-3">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900 leading-snug">Задание 1. Термодинамика в закрытой колбе</h2>
+          <p class="text-xs text-slate-500">Связь знака энтальпии (ΔH), скоростей молекул, связей и температур</p>
+        </div>
+        <button type="button" onclick="checkStep1()" class="px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg text-xs shadow-xs transition-all flex items-center gap-1.5 shrink-0">
+          <span>✓</span> Проверить ответ
+        </button>
+      </div>
+
+      <!-- Statement -->
+      <div class="bg-indigo-50/60 border border-indigo-100 rounded-lg p-3 mb-3">
+        <p class="text-xs sm:text-sm text-slate-800">
+          В закрытой стеклянной колбе протекает химическая реакция между газами:
+        </p>
+        <div class="my-1.5 py-1 px-3 bg-white border border-indigo-200 rounded-md font-mono-math font-bold text-indigo-950 text-center text-sm sm:text-base">
+          X(г) + Y(г) &rarr; Z(г); &nbsp; &Delta;H = +85 кДж
+        </div>
+        <p class="text-[11px] sm:text-xs text-slate-600">Выберите верный вариант для каждого из 5 утверждений:</p>
+      </div>
+
+      <!-- Select Table -->
+      <div class="space-y-2 text-xs sm:text-sm">
+        <div id="row_s1_bonds" class="flex flex-col md:flex-row md:items-center justify-between gap-1.5 p-2 rounded-lg border border-slate-200 bg-slate-50/80">
+          <span class="font-medium text-slate-800">1. В ходе этой реакции образуются:</span>
+          <div class="flex items-center gap-1.5 w-full md:w-7/12">
+            <select id="s1_bonds" class="w-full p-1.5 bg-white border border-slate-300 rounded text-xs font-medium focus:ring-1 focus:ring-indigo-500 outline-none">
+              <option value="">-- Выберите вариант --</option>
+              <option value="weaker">более слабые химические связи</option>
+              <option value="stronger">более прочные химические связи</option>
+            </select>
+            <span id="badge_s1_bonds" class="hidden text-[11px] font-bold px-2 py-0.5 rounded shrink-0"></span>
+          </div>
+        </div>
+
+        <div id="row_s1_energy" class="flex flex-col md:flex-row md:items-center justify-between gap-1.5 p-2 rounded-lg border border-slate-200 bg-slate-50/80">
+          <span class="font-medium text-slate-800">2. Превращение форм энергии в системе:</span>
+          <div class="flex items-center gap-1.5 w-full md:w-7/12">
+            <select id="s1_energy" class="w-full p-1.5 bg-white border border-slate-300 rounded text-xs font-medium focus:ring-1 focus:ring-indigo-500 outline-none">
+              <option value="">-- Выберите вариант --</option>
+              <option value="kin_to_pot">кинетическая энергия молекул превращается в потенциальную энергию связей</option>
+              <option value="pot_to_kin">потенциальная энергия связей превращается в кинетическую энергию молекул</option>
+            </select>
+            <span id="badge_s1_energy" class="hidden text-[11px] font-bold px-2 py-0.5 rounded shrink-0"></span>
+          </div>
+        </div>
+
+        <div id="row_s1_speed" class="flex flex-col md:flex-row md:items-center justify-between gap-1.5 p-2 rounded-lg border border-slate-200 bg-slate-50/80">
+          <span class="font-medium text-slate-800">3. Скорость теплового движения молекул в колбе:</span>
+          <div class="flex items-center gap-1.5 w-full md:w-7/12">
+            <select id="s1_speed" class="w-full p-1.5 bg-white border border-slate-300 rounded text-xs font-medium focus:ring-1 focus:ring-indigo-500 outline-none">
+              <option value="">-- Выберите вариант --</option>
+              <option value="decreased">уменьшилась</option>
+              <option value="increased">увеличилась</option>
+            </select>
+            <span id="badge_s1_speed" class="hidden text-[11px] font-bold px-2 py-0.5 rounded shrink-0"></span>
+          </div>
+        </div>
+
+        <div id="row_s1_temp" class="flex flex-col md:flex-row md:items-center justify-between gap-1.5 p-2 rounded-lg border border-slate-200 bg-slate-50/80">
+          <span class="font-medium text-slate-800">4. Температура реакционной смеси в колбе:</span>
+          <div class="flex items-center gap-1.5 w-full md:w-7/12">
+            <select id="s1_temp" class="w-full p-1.5 bg-white border border-slate-300 rounded text-xs font-medium focus:ring-1 focus:ring-indigo-500 outline-none">
+              <option value="">-- Выберите вариант --</option>
+              <option value="decreased">уменьшилась</option>
+              <option value="increased">увеличилась</option>
+            </select>
+            <span id="badge_s1_temp" class="hidden text-[11px] font-bold px-2 py-0.5 rounded shrink-0"></span>
+          </div>
+        </div>
+
+        <div id="row_s1_heat" class="flex flex-col md:flex-row md:items-center justify-between gap-1.5 p-2 rounded-lg border border-slate-200 bg-slate-50/80">
+          <span class="font-medium text-slate-800">5. Вследствие разницы температур, теплота:</span>
+          <div class="flex items-center gap-1.5 w-full md:w-7/12">
+            <select id="s1_heat" class="w-full p-1.5 bg-white border border-slate-300 rounded text-xs font-medium focus:ring-1 focus:ring-indigo-500 outline-none">
+              <option value="">-- Выберите вариант --</option>
+              <option value="absorbed">поглощается колбой из окружающей среды</option>
+              <option value="released">выделяется из колбы в окружающую среду</option>
+            </select>
+            <span id="badge_s1_heat" class="hidden text-[11px] font-bold px-2 py-0.5 rounded shrink-0"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Solution Accordion -->
+      <div class="mt-3">
+        <button type="button" onclick="toggleExplanation(1)" class="text-xs font-bold text-indigo-700 hover:text-indigo-900 flex items-center gap-1">
+          <span id="expl_arrow_1">▶</span> Подробное эталонное объяснение
+        </button>
+        <div id="expl_1" class="hidden mt-2 p-3 bg-emerald-50 border border-emerald-200 rounded-lg text-xs leading-relaxed text-slate-700">
+          <div class="font-bold text-emerald-900 mb-1">Разбор физической сути эндотермического процесса (&Delta;H = +85 кДж):</div>
+          <ul class="list-disc list-inside space-y-1">
+            <li><strong>Прочность связей:</strong> Знак &Delta;H &gt; 0 означает, что на разрыв связей в реагентах затрачено больше энергии, чем выделилось при сборке молекул продукта. Связи в образовавшемся веществе менее прочные (их потенциальная энергия выше).</li>
+            <li><strong>Превращение энергии:</strong> Энергия берется из кинетической энергии теплового соударения молекул: <strong>кинетическая энергия молекул превращается в потенциальную энергию связей</strong>.</li>
+            <li><strong>Скорость и температура:</strong> Поскольку кинетическая энергия движения частиц падает, их средняя <strong>скорость уменьшилась</strong>, а значит и <strong>температура смеси уменьшилась</strong> (колба охладилась).</li>
+            <li><strong>Теплопередача:</strong> Колба холоднее воздуха комнаты. Тепло всегда переходит от теплого к холодному, поэтому <strong>теплота поглощается колбой из окружающей среды</strong>.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= STEP 2: КОВАЛЕНТНАЯ СВЯЗЬ ================= -->
+    <section id="step_2" class="step-screen hidden bg-white border border-slate-200 rounded-xl p-4 sm:p-5 shadow-xs">
+      <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-2.5 mb-3">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900 leading-snug">Задание 2. Образование ковалентной связи</h2>
+          <p class="text-xs text-slate-500">Синтез молекулы из свободных атомов в газовой фазе</p>
+        </div>
+        <button type="button" onclick="checkStep2()" class="px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg text-xs shadow-xs transition-all flex items-center gap-1.5 shrink-0">
+          <span>✓</span> Проверить ответ
+        </button>
+      </div>
+
+      <div class="bg-indigo-50/60 border border-indigo-100 rounded-lg p-3 mb-3">
+        <p class="text-xs sm:text-sm text-slate-800">
+          В газовой фазе радикалы фтора соединяются в молекулу простого вещества:
+        </p>
+        <div class="my-1.5 py-1 px-3 bg-white border border-indigo-200 rounded-md font-mono-math font-bold text-indigo-950 text-center text-sm sm:text-base">
+          F&middot;(г) + &middot;F(г) &rarr; F<sub>2</sub>(г)
+        </div>
+        <p class="text-[11px] sm:text-xs text-slate-600">Выберите единственно верное термодинамическое утверждение:</p>
+      </div>
+
+      <!-- Radios -->
+      <div class="space-y-2 text-xs sm:text-sm" id="s2Radios">
+        <label id="lbl_opt_A" onclick="selectRadio('A')" class="flex items-center justify-between p-2.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 cursor-pointer transition-all">
+          <div class="flex items-center gap-2">
+            <input type="radio" name="q2_radio" value="A" id="rad_A" class="w-4 h-4 text-indigo-600 focus:ring-0">
+            <span class="font-medium text-slate-800">А. Это эндотермический процесс, и его &Delta;H &lt; 0</span>
+          </div>
+          <span id="badge_opt_A" class="hidden text-[11px] font-bold px-2 py-0.5 rounded"></span>
+        </label>
+
+        <label id="lbl_opt_B" onclick="selectRadio('B')" class="flex items-center justify-between p-2.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 cursor-pointer transition-all">
+          <div class="flex items-center gap-2">
+            <input type="radio" name="q2_radio" value="B" id="rad_B" class="w-4 h-4 text-indigo-600 focus:ring-0">
+            <span class="font-medium text-slate-800">Б. Это эндотермический процесс, и его &Delta;H &gt; 0</span>
+          </div>
+          <span id="badge_opt_B" class="hidden text-[11px] font-bold px-2 py-0.5 rounded"></span>
+        </label>
+
+        <label id="lbl_opt_C" onclick="selectRadio('C')" class="flex items-center justify-between p-2.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 cursor-pointer transition-all">
+          <div class="flex items-center gap-2">
+            <input type="radio" name="q2_radio" value="C" id="rad_C" class="w-4 h-4 text-indigo-600 focus:ring-0">
+            <span class="font-medium text-slate-800">В. Это экзотермический процесс, и его &Delta;H &lt; 0</span>
+          </div>
+          <span id="badge_opt_C" class="hidden text-[11px] font-bold px-2 py-0.5 rounded"></span>
+        </label>
+
+        <label id="lbl_opt_D" onclick="selectRadio('D')" class="flex items-center justify-between p-2.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 cursor-pointer transition-all">
+          <div class="flex items-center gap-2">
+            <input type="radio" name="q2_radio" value="D" id="rad_D" class="w-4 h-4 text-indigo-600 focus:ring-0">
+            <span class="font-medium text-slate-800">Г. Это экзотермический процесс, и его &Delta;H &gt; 0</span>
+          </div>
+          <span id="badge_opt_D" class="hidden text-[11px] font-bold px-2 py-0.5 rounded"></span>
+        </label>
+      </div>
+
+      <!-- Solution Accordion -->
+      <div class="mt-3">
+        <button type="button" onclick="toggleExplanation(2)" class="text-xs font-bold text-indigo-700 hover:text-indigo-900 flex items-center gap-1">
+          <span id="expl_arrow_2">▶</span> Подробное эталонное объяснение
+        </button>
+        <div id="expl_2" class="hidden mt-2 p-3 bg-emerald-50 border border-emerald-200 rounded-lg text-xs leading-relaxed text-slate-700">
+          <div class="font-bold text-emerald-900 mb-1">Правильный ответ: Вариант В (экзотермический процесс, &Delta;H &lt; 0)</div>
+          <p>
+            Образование химической связи между свободными изолированными атомами <strong>всегда сопровождается выделением энергии</strong> (экзотермический процесс). При объединении двух электронов в общую ковалентную пару система переходит в более стабильное состояние с минимальной потенциальной энергией. Выделенная энергия отдается в виде тепла, поэтому энтальпия уменьшается: <strong>&Delta;H &lt; 0</strong>.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= STEP 3: ТЕРМОХИМИЧЕСКИЙ РАСЧЕТ ================= -->
+    <section id="step_3" class="step-screen hidden bg-white border border-slate-200 rounded-xl p-4 sm:p-5 shadow-xs">
+      <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-2.5 mb-3">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900 leading-snug">Задание 3. Термохимический расчет горения PbS</h2>
+          <p class="text-xs text-slate-500">Составление уравнения реакции по объему выделившегося SO<sub>2</sub></p>
+        </div>
+        <button type="button" onclick="toggleExplanation(3)" class="px-3.5 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold border border-indigo-200 rounded-lg text-xs transition-all">
+          Эталонное решение
+        </button>
+      </div>
+
+      <div class="bg-indigo-50/60 border border-indigo-100 rounded-lg p-3 mb-3">
+        <p class="text-xs sm:text-sm text-slate-800">
+          При обжиге сульфида свинца(II) PbS образовался оксид свинца(II) PbO и оксид серы(IV) SO<sub>2</sub> объемом <strong>2,50 л</strong> (при н.у., молярный объем V<sub>m</sub> = 22,7 л/моль). Выделилось <strong>45,5 кДж</strong> теплоты.
+        </p>
+        <p class="text-xs font-semibold text-slate-700 mt-1">
+          Составьте термохимическое уравнение горения на основе стехиометрической схемы:
+        </p>
+        <div class="mt-1 py-1 px-2.5 bg-white border border-indigo-200 rounded font-mono-math font-bold text-indigo-950 text-xs sm:text-sm">
+          2PbS(тв) + 3O<sub>2</sub>(г) = 2PbO(тв) + 2SO<sub>2</sub>(г)
+        </div>
+      </div>
+
+      <!-- Canvas / Text Workspace -->
+      <div class="mb-3">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-xs font-bold text-slate-700">Поле для решения (вычисления, формулы):</span>
+          <div class="flex items-center gap-1 bg-slate-100 p-0.5 rounded border border-slate-200 text-xs">
+            <button type="button" onclick="setMode(3, 'canvas')" id="btnTabCanvas_3" class="px-2 py-0.5 rounded bg-indigo-600 text-white font-bold">Холст (перо)</button>
+            <button type="button" onclick="setMode(3, 'text')" id="btnTabText_3" class="px-2 py-0.5 rounded text-slate-600 font-semibold">Текст</button>
+          </div>
+        </div>
+
+        <div id="wrapCanvas_3" class="border border-slate-300 rounded-lg overflow-hidden bg-white">
+          <div class="p-1.5 bg-slate-100 border-b border-slate-200 flex items-center justify-between text-xs">
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="setPenColor(3, '#0f172a')" id="col_3_black" class="w-5 h-5 rounded-full bg-slate-900 border border-white ring-2 ring-indigo-500"></button>
+              <button type="button" onclick="setPenColor(3, '#2563eb')" id="col_3_blue" class="w-5 h-5 rounded-full bg-blue-600 border border-white"></button>
+              <button type="button" onclick="setPenColor(3, '#dc2626')" id="col_3_red" class="w-5 h-5 rounded-full bg-rose-600 border border-white"></button>
+              <span class="text-slate-300 mx-1">|</span>
+              <button type="button" onclick="setTool(3, 'pen')" id="tool_3_pen" class="px-2 py-0.5 rounded bg-indigo-600 text-white font-bold">Перо</button>
+              <button type="button" onclick="setTool(3, 'eraser')" id="tool_3_eraser" class="px-2 py-0.5 rounded bg-white text-slate-700 border border-slate-300">Ластик</button>
+            </div>
+            <button type="button" onclick="clearCanvas(3)" class="text-rose-600 hover:text-rose-800 text-[11px] font-semibold">Очистить холст</button>
+          </div>
+          <canvas id="canvas_3" class="canvas-paint" height="200"></canvas>
+        </div>
+
+        <div id="wrapText_3" class="hidden">
+          <textarea id="txtWork_3" rows="6" placeholder="Введите расчет с клавиатуры..." class="w-full p-2.5 border border-slate-300 rounded-lg font-mono-math text-xs outline-none focus:border-indigo-600"></textarea>
+        </div>
+      </div>
+
+      <div>
+        <label for="ans_3" class="block text-xs font-bold text-slate-700 mb-1">Итоговое уравнение или ответ:</label>
+        <input type="text" id="ans_3" placeholder="например: 2PbS(тв) + 3O2(г) = 2PbO(тв) + 2SO2(г); dH = -826,3 кДж" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 font-mono-math text-xs outline-none focus:border-indigo-600">
+      </div>
+
+      <!-- Solution Accordion -->
+      <div id="expl_3" class="hidden mt-3 p-3 bg-emerald-50 border border-emerald-200 rounded-lg text-xs leading-relaxed text-slate-700">
+        <div class="font-bold text-emerald-900 mb-1">Пошаговое эталонное решение:</div>
+        <p>1. <strong>Объем газа по уравнению реакции:</strong><br>
+        2PbS(тв) + 3O<sub>2</sub>(г) = 2PbO(тв) + 2SO<sub>2</sub>(г)<br>
+        По уравнению образуется 2 моль SO<sub>2</sub>. При молярном объеме V<sub>m</sub> = 22,7 л/моль их объем составляет: 2 моль * 22,7 л/моль = 45,4 литра.</p>
+        <p class="mt-1">2. <strong>Составление пропорции:</strong><br>
+        При получении 2,50 л SO<sub>2</sub> выделяется 45,5 кДж;<br>
+        При получении 45,4 л SO<sub>2</sub> выделяется Q кДж.<br>
+        Q = (45,4 л * 45,5 кДж) / 2,50 л = 826,28 кДж (округляем до 826,3 кДж или 826 кДж).</p>
+        <p class="mt-1">3. <strong>Запись термохимического уравнения:</strong><br>
+        Так как теплота выделяется, энтальпия уменьшается: &Delta;H = -826,3 кДж.<br>
+        <strong>Ответ: 2PbS(тв) + 3O<sub>2</sub>(г) = 2PbO(тв) + 2SO<sub>2</sub>(г); &Delta;H = -826,3 кДж</strong></p>
+      </div>
+    </section>
+
+    <!-- ================= STEP 4: ЗАКОН ГЕССА ================= -->
+    <section id="step_4" class="step-screen hidden bg-white border border-slate-200 rounded-xl p-4 sm:p-5 shadow-xs">
+      <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-2.5 mb-3">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900 leading-snug">Задание 4. Следствие из закона Гесса</h2>
+          <p class="text-xs text-slate-500">Расчет &Delta;H реакции по стандартным энтальпиям образования</p>
+        </div>
+        <button type="button" onclick="toggleExplanation(4)" class="px-3.5 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold border border-indigo-200 rounded-lg text-xs transition-all">
+          Эталонное решение
+        </button>
+      </div>
+
+      <div class="bg-indigo-50/60 border border-indigo-100 rounded-lg p-3 mb-3">
+        <p class="text-xs sm:text-sm text-slate-800">
+          Магний растворяется в растворе серной кислоты:
+        </p>
+        <div class="my-1 py-1 px-2.5 bg-white border border-indigo-200 rounded font-mono-math font-bold text-indigo-950 text-xs sm:text-sm text-center">
+          Mg(тв) + H<sub>2</sub>SO<sub>4</sub>(р-р) &rarr; MgSO<sub>4</sub>(р-р) + H<sub>2</sub>(г), &nbsp; &Delta;H = ?
+        </div>
+        <p class="text-xs text-slate-600 mt-1">Даны стандартные энтальпии образования веществ &Delta;H<sub>f</sub>:</p>
+        <div class="mt-1 flex flex-wrap gap-2 text-xs font-mono-math font-bold text-slate-800 bg-white p-2 rounded border border-indigo-100">
+          <span>&Delta;H<sub>f</sub>(H<sub>2</sub>SO<sub>4</sub>(р-р)) = -909 кДж/моль</span>
+          <span>&Delta;H<sub>f</sub>(MgSO<sub>4</sub>(р-р)) = -1285 кДж/моль</span>
+        </div>
+      </div>
+
+      <!-- Canvas / Text Workspace -->
+      <div class="mb-3">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-xs font-bold text-slate-700">Поле для решения (вычисления, формулы):</span>
+          <div class="flex items-center gap-1 bg-slate-100 p-0.5 rounded border border-slate-200 text-xs">
+            <button type="button" onclick="setMode(4, 'canvas')" id="btnTabCanvas_4" class="px-2 py-0.5 rounded bg-indigo-600 text-white font-bold">Холст (перо)</button>
+            <button type="button" onclick="setMode(4, 'text')" id="btnTabText_4" class="px-2 py-0.5 rounded text-slate-600 font-semibold">Текст</button>
+          </div>
+        </div>
+
+        <div id="wrapCanvas_4" class="border border-slate-300 rounded-lg overflow-hidden bg-white">
+          <div class="p-1.5 bg-slate-100 border-b border-slate-200 flex items-center justify-between text-xs">
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="setPenColor(4, '#0f172a')" id="col_4_black" class="w-5 h-5 rounded-full bg-slate-900 border border-white ring-2 ring-indigo-500"></button>
+              <button type="button" onclick="setPenColor(4, '#2563eb')" id="col_4_blue" class="w-5 h-5 rounded-full bg-blue-600 border border-white"></button>
+              <button type="button" onclick="setPenColor(4, '#dc2626')" id="col_4_red" class="w-5 h-5 rounded-full bg-rose-600 border border-white"></button>
+              <span class="text-slate-300 mx-1">|</span>
+              <button type="button" onclick="setTool(4, 'pen')" id="tool_4_pen" class="px-2 py-0.5 rounded bg-indigo-600 text-white font-bold">Перо</button>
+              <button type="button" onclick="setTool(4, 'eraser')" id="tool_4_eraser" class="px-2 py-0.5 rounded bg-white text-slate-700 border border-slate-300">Ластик</button>
+            </div>
+            <button type="button" onclick="clearCanvas(4)" class="text-rose-600 hover:text-rose-800 text-[11px] font-semibold">Очистить холст</button>
+          </div>
+          <canvas id="canvas_4" class="canvas-paint" height="200"></canvas>
+        </div>
+
+        <div id="wrapText_4" class="hidden">
+          <textarea id="txtWork_4" rows="6" placeholder="Введите расчет с клавиатуры..." class="w-full p-2.5 border border-slate-300 rounded-lg font-mono-math text-xs outline-none focus:border-indigo-600"></textarea>
+        </div>
+      </div>
+
+      <div>
+        <label for="ans_4" class="block text-xs font-bold text-slate-700 mb-1">Итоговое значение &Delta;H (с единицами измерения):</label>
+        <input type="text" id="ans_4" placeholder="например: -376 кДж" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 font-mono-math text-xs outline-none focus:border-indigo-600">
+      </div>
+
+      <!-- Solution Accordion -->
+      <div id="expl_4" class="hidden mt-3 p-3 bg-emerald-50 border border-emerald-200 rounded-lg text-xs leading-relaxed text-slate-700">
+        <div class="font-bold text-emerald-900 mb-1">Пошаговое эталонное решение:</div>
+        <p>1. <strong>Правило простых веществ:</strong><br>
+        Стандартные энтальпии образования простых веществ в их устойчивой форме (твердый Mg и газообразный H<sub>2</sub>) равны нулю:<br>
+        &Delta;H<sub>f</sub>(Mg) = 0 кДж/моль, &Delta;H<sub>f</sub>(H<sub>2</sub>) = 0 кДж/моль.</p>
+        <p class="mt-1">2. <strong>Формула закона Гесса:</strong><br>
+        &Delta;H реакции = сумма &Delta;H<sub>f</sub>(продуктов) - сумма &Delta;H<sub>f</sub>(реагентов).<br>
+        &Delta;H = [ &Delta;H<sub>f</sub>(MgSO<sub>4</sub>) + &Delta;H<sub>f</sub>(H<sub>2</sub>) ] - [ &Delta;H<sub>f</sub>(Mg) + &Delta;H<sub>f</sub>(H<sub>2</sub>SO<sub>4</sub>) ]<br>
+        &Delta;H = [ -1285 + 0 ] - [ 0 + (-909) ]<br>
+        &Delta;H = -1285 - (-909) = -1285 + 909 = <strong>-376 кДж</strong>.<br>
+        <strong>Ответ: &Delta;H = -376 кДж</strong></p>
+      </div>
+    </section>
+
+    <!-- ================= STEP 5: КАЛОРИМЕТРИЯ ================= -->
+    <section id="step_5" class="step-screen hidden bg-white border border-slate-200 rounded-xl p-4 sm:p-5 shadow-xs">
+      <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-2.5 mb-3">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900 leading-snug">Задание 5. Калориметрия (калорийность на 100 г)</h2>
+          <p class="text-xs text-slate-500">Нагревание воды при сжигании грецкого ореха</p>
+        </div>
+        <button type="button" onclick="toggleExplanation(5)" class="px-3.5 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold border border-indigo-200 rounded-lg text-xs transition-all">
+          Эталонное решение
+        </button>
+      </div>
+
+      <div class="bg-indigo-50/60 border border-indigo-100 rounded-lg p-3 mb-3">
+        <p class="text-xs sm:text-sm text-slate-800">
+          Для определения энергетической ценности грецкого ореха образец массой <strong>1,20 г</strong> сожгли в калориметре. При этом <strong>400 г</strong> воды нагрелись от <strong>20,0 &deg;C</strong> до <strong>42,5 &deg;C</strong>.
+        </p>
+        <p class="text-xs font-semibold text-slate-700 mt-1">
+          Вычислите энергетическую ценность ореха в <strong>кДж на 100 г</strong> продукта. Удельная теплоемкость воды равна <strong>4,18 Дж/(г &middot; &deg;C)</strong>.
+        </p>
+      </div>
+
+      <!-- Canvas / Text Workspace -->
+      <div class="mb-3">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-xs font-bold text-slate-700">Поле для решения (вычисления, формулы):</span>
+          <div class="flex items-center gap-1 bg-slate-100 p-0.5 rounded border border-slate-200 text-xs">
+            <button type="button" onclick="setMode(5, 'canvas')" id="btnTabCanvas_5" class="px-2 py-0.5 rounded bg-indigo-600 text-white font-bold">Холст (перо)</button>
+            <button type="button" onclick="setMode(5, 'text')" id="btnTabText_5" class="px-2 py-0.5 rounded text-slate-600 font-semibold">Текст</button>
+          </div>
+        </div>
+
+        <div id="wrapCanvas_5" class="border border-slate-300 rounded-lg overflow-hidden bg-white">
+          <div class="p-1.5 bg-slate-100 border-b border-slate-200 flex items-center justify-between text-xs">
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="setPenColor(5, '#0f172a')" id="col_5_black" class="w-5 h-5 rounded-full bg-slate-900 border border-white ring-2 ring-indigo-500"></button>
+              <button type="button" onclick="setPenColor(5, '#2563eb')" id="col_5_blue" class="w-5 h-5 rounded-full bg-blue-600 border border-white"></button>
+              <button type="button" onclick="setPenColor(5, '#dc2626')" id="col_5_red" class="w-5 h-5 rounded-full bg-rose-600 border border-white"></button>
+              <span class="text-slate-300 mx-1">|</span>
+              <button type="button" onclick="setTool(5, 'pen')" id="tool_5_pen" class="px-2 py-0.5 rounded bg-indigo-600 text-white font-bold">Перо</button>
+              <button type="button" onclick="setTool(5, 'eraser')" id="tool_5_eraser" class="px-2 py-0.5 rounded bg-white text-slate-700 border border-slate-300">Ластик</button>
+            </div>
+            <button type="button" onclick="clearCanvas(5)" class="text-rose-600 hover:text-rose-800 text-[11px] font-semibold">Очистить холст</button>
+          </div>
+          <canvas id="canvas_5" class="canvas-paint" height="200"></canvas>
+        </div>
+
+        <div id="wrapText_5" class="hidden">
+          <textarea id="txtWork_5" rows="6" placeholder="Введите расчет с клавиатуры..." class="w-full p-2.5 border border-slate-300 rounded-lg font-mono-math text-xs outline-none focus:border-indigo-600"></textarea>
+        </div>
+      </div>
+
+      <div>
+        <label for="ans_5" class="block text-xs font-bold text-slate-700 mb-1">Итоговый ответ (кДж на 100 г):</label>
+        <input type="text" id="ans_5" placeholder="например: 3135 кДж / 100 г" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 font-mono-math text-xs outline-none focus:border-indigo-600">
+      </div>
+
+      <!-- Solution Accordion -->
+      <div id="expl_5" class="hidden mt-3 p-3 bg-emerald-50 border border-emerald-200 rounded-lg text-xs leading-relaxed text-slate-700">
+        <div class="font-bold text-emerald-900 mb-1">Пошаговое эталонное решение:</div>
+        <p>1. <strong>Нагрев воды:</strong> &Delta;t = 42,5 &deg;C - 20,0 &deg;C = 22,5 &deg;C.</p>
+        <p class="mt-1">2. <strong>Количество теплоты, полученное водой:</strong><br>
+        Q = c * m * &Delta;t = 4,18 Дж/(г &middot; &deg;C) * 400 г * 22,5 &deg;C = 37620 Дж = 37,62 кДж.</p>
+        <p class="mt-1">3. <strong>Пересчет на 100 г продукта:</strong><br>
+        При сгорании 1,20 г ореха выделяется 37,62 кДж;<br>
+        При сгорании 100 г ореха выделяется X кДж.<br>
+        X = (37,62 кДж * 100 г) / 1,20 г = <strong>3135 кДж</strong>.<br>
+        <strong>Ответ: 3135 кДж / 100 г</strong></p>
+      </div>
+    </section>
+
+    <!-- ================= STEP 6: ИТОГОВЫЙ ОТЧЕТ ================= -->
+    <section id="step_6" class="step-screen hidden bg-white border border-slate-200 rounded-xl p-4 sm:p-6 shadow-xs">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3 mb-4">
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold text-slate-900">Итоговый отчет по выполненной работе</h2>
+          <p class="text-xs text-slate-500">Сводка ответов ученика, рукописных решений и сравнение с эталоном</p>
+        </div>
+        <div class="flex items-center gap-2 no-print">
+          <button type="button" onclick="window.print()" class="px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg text-xs shadow-xs flex items-center gap-1.5">
+            <span>🖨️ Распечатать / PDF</span>
+          </button>
+          <button type="button" onclick="goToStep(1)" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-lg text-xs">
+            Вернуться к тесту
+          </button>
+        </div>
+      </div>
+
+      <div id="reportContent" class="space-y-4 text-xs sm:text-sm">
+        <!-- Rendered Dynamically by JS -->
+      </div>
+    </section>
+
+    <!-- ================= BOTTOM NAVIGATION BAR ================= -->
+    <nav class="mt-3 pt-3 border-t border-slate-200 flex items-center justify-between no-print">
+      <button type="button" id="btnPrev" onclick="prevStep()" class="px-4 py-1.5 bg-white hover:bg-slate-100 text-slate-700 font-semibold rounded-lg text-xs border border-slate-300 shadow-xs flex items-center gap-1">
+        <span>← Назад</span>
+      </button>
+
+      <button type="button" id="btnNext" onclick="nextStep()" class="px-5 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-lg text-xs shadow-xs flex items-center gap-1 transition-all">
+        <span>Далее →</span>
+      </button>
+    </nav>
+
+  </main>
+
+  <!-- ================= POPUP CALCULATOR ================= -->
+  <aside id="calcWidget" class="fixed bottom-4 right-4 z-50 bg-white border border-slate-300 shadow-xl rounded-xl w-64 overflow-hidden hidden no-print">
+    <div class="bg-slate-900 text-white px-3 py-2 flex items-center justify-between text-xs font-bold">
+      <span>Микрокалькулятор</span>
+      <button type="button" onclick="toggleCalc()" class="text-slate-400 hover:text-white font-mono text-sm">&times;</button>
+    </div>
+    <div class="bg-slate-950 p-2 text-right">
+      <div id="calcDisplay" class="text-white font-mono text-lg font-bold truncate">0</div>
+    </div>
+    <div class="grid grid-cols-4 gap-1 p-1.5 bg-slate-100 text-xs font-mono font-bold">
+      <button type="button" onclick="calcClear()" class="p-2 bg-rose-100 text-rose-700 rounded">C</button>
+      <button type="button" onclick="calcInput('(')" class="p-2 bg-white rounded">(</button>
+      <button type="button" onclick="calcInput(')')" class="p-2 bg-white rounded">)</button>
+      <button type="button" onclick="calcInput('/')" class="p-2 bg-indigo-100 text-indigo-700 rounded">/</button>
+
+      <button type="button" onclick="calcInput('7')" class="p-2 bg-white rounded">7</button>
+      <button type="button" onclick="calcInput('8')" class="p-2 bg-white rounded">8</button>
+      <button type="button" onclick="calcInput('9')" class="p-2 bg-white rounded">9</button>
+      <button type="button" onclick="calcInput('*')" class="p-2 bg-indigo-100 text-indigo-700 rounded">*</button>
+
+      <button type="button" onclick="calcInput('4')" class="p-2 bg-white rounded">4</button>
+      <button type="button" onclick="calcInput('5')" class="p-2 bg-white rounded">5</button>
+      <button type="button" onclick="calcInput('6')" class="p-2 bg-white rounded">6</button>
+      <button type="button" onclick="calcInput('-')" class="p-2 bg-indigo-100 text-indigo-700 rounded">-</button>
+
+      <button type="button" onclick="calcInput('1')" class="p-2 bg-white rounded">1</button>
+      <button type="button" onclick="calcInput('2')" class="p-2 bg-white rounded">2</button>
+      <button type="button" onclick="calcInput('3')" class="p-2 bg-white rounded">3</button>
+      <button type="button" onclick="calcInput('+')" class="p-2 bg-indigo-100 text-indigo-700 rounded">+</button>
+
+      <button type="button" onclick="calcInput('0')" class="p-2 bg-white rounded col-span-2">0</button>
+      <button type="button" onclick="calcInput('.')" class="p-2 bg-white rounded">.</button>
+      <button type="button" onclick="calcEqual()" class="p-2 bg-indigo-600 text-white rounded">=</button>
+    </div>
+  </aside>
+
+  <!-- ================= SCRIPTS ================= -->
+  <script>
+    // ------------------------------------------
+    // State & Step Management
+    // ------------------------------------------
+    let currentStep = 1;
+    const totalSteps = 6; // 1-5 + 6 (Report)
+
+    const stepTitles = [
+      "Термодинамика в закрытой колбе",
+      "Образование ковалентной связи",
+      "Термохимический расчет горения PbS",
+      "Следствие из закона Гесса",
+      "Калориметрия (калорийность)",
+      "Итоговый отчет по работе"
+    ];
+
+    function goToStep(step) {
+      currentStep = step;
+      renderCurrentStep();
+    }
+
+    function nextStep() {
+      if (currentStep < totalSteps) {
+        currentStep++;
+        renderCurrentStep();
+      }
+    }
+
+    function prevStep() {
+      if (currentStep > 1) {
+        currentStep--;
+        renderCurrentStep();
+      }
+    }
+
+    function renderCurrentStep() {
+      for (let i = 1; i <= totalSteps; i++) {
+        const screen = document.getElementById(`step_${i}`);
+        const btnNav = document.getElementById(`btnStepNav_${i}`);
+        if (!screen || !btnNav) continue;
+
+        if (i === currentStep) {
+          screen.classList.remove('hidden');
+          if (i === 6) {
+            btnNav.className = 'px-2 h-7 text-xs font-bold rounded bg-emerald-600 text-white shadow-xs ml-0.5';
+            buildReport();
+          } else {
+            btnNav.className = 'w-7 h-7 text-xs font-bold rounded bg-indigo-600 text-white shadow-xs';
+          }
+        } else {
+          screen.classList.add('hidden');
+          if (i === 6) {
+            btnNav.className = 'px-2 h-7 text-xs font-bold rounded text-emerald-800 hover:bg-emerald-100 border border-emerald-300 ml-0.5';
+          } else {
+            btnNav.className = 'w-7 h-7 text-xs font-bold rounded text-slate-700 hover:bg-white';
+          }
+        }
+      }
+
+      // Update header
+      document.getElementById('badgeStep').textContent = (currentStep <= 5) ? `Шаг ${currentStep} из 5` : 'Итог';
+      document.getElementById('stepTitleHeader').textContent = stepTitles[currentStep - 1];
+
+      // Update bottom buttons
+      const btnPrev = document.getElementById('btnPrev');
+      const btnNext = document.getElementById('btnNext');
+      btnPrev.style.visibility = (currentStep === 1) ? 'hidden' : 'visible';
+
+      if (currentStep === 5) {
+        btnNext.innerHTML = '<span>Завершить и отчет →</span>';
+        btnNext.className = 'px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg text-xs shadow-xs';
+      } else if (currentStep === 6) {
+        btnNext.innerHTML = '<span>В начало ↺</span>';
+        btnNext.className = 'px-4 py-1.5 bg-slate-700 hover:bg-slate-900 text-white font-bold rounded-lg text-xs shadow-xs';
+      } else {
+        btnNext.innerHTML = '<span>Далее →</span>';
+        btnNext.className = 'px-5 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-lg text-xs shadow-xs';
+      }
+
+      // Resize canvas on visibility
+      if (currentStep >= 3 && currentStep <= 5) {
+        setTimeout(() => resizeCanvas(currentStep), 50);
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ------------------------------------------
+    // Step 1 Check
+    // ------------------------------------------
+    const correctStep1 = {
+      s1_bonds: 'weaker',
+      s1_energy: 'kin_to_pot',
+      s1_speed: 'decreased',
+      s1_temp: 'decreased',
+      s1_heat: 'absorbed'
+    };
+
+    function checkStep1() {
+      for (const [key, correctVal] of Object.entries(correctStep1)) {
+        const select = document.getElementById(key);
+        const row = document.getElementById(`row_${key}`);
+        const badge = document.getElementById(`badge_${key}`);
+        const val = select.value;
+
+        badge.classList.remove('hidden');
+        if (val === correctVal) {
+          row.classList.remove('bg-rose-50', 'border-rose-300');
+          row.classList.add('bg-emerald-50', 'border-emerald-300');
+          badge.className = 'text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800';
+          badge.textContent = '✓ Верно';
+        } else {
+          row.classList.remove('bg-emerald-50', 'border-emerald-300');
+          row.classList.add('bg-rose-50', 'border-rose-300');
+          badge.className = 'text-[11px] font-bold px-2 py-0.5 rounded bg-rose-100 text-rose-800';
+          badge.textContent = '✗ Неверно';
+        }
+      }
+      document.getElementById('expl_1').classList.remove('hidden');
+      document.getElementById('expl_arrow_1').textContent = '▼';
+      saveToStorage();
+    }
+
+    // ------------------------------------------
+    // Step 2 Check & Interaction
+    // ------------------------------------------
+    let selectedStep2 = '';
+
+    function selectRadio(val) {
+      selectedStep2 = val;
+      const radio = document.getElementById(`rad_${val}`);
+      if (radio) radio.checked = true;
+
+      ['A', 'B', 'C', 'D'].forEach(opt => {
+        const lbl = document.getElementById(`lbl_opt_${opt}`);
+        if (opt === val) {
+          lbl.classList.add('border-indigo-500', 'bg-indigo-50/70');
+        } else {
+          lbl.classList.remove('border-indigo-500', 'bg-indigo-50/70');
+        }
+      });
+      saveToStorage();
+    }
+
+    function checkStep2() {
+      const chosen = selectedStep2 || (document.querySelector('input[name="q2_radio"]:checked') || {}).value;
+      ['A', 'B', 'C', 'D'].forEach(opt => {
+        const lbl = document.getElementById(`lbl_opt_${opt}`);
+        const badge = document.getElementById(`badge_opt_${opt}`);
+        badge.classList.remove('hidden');
+        lbl.classList.remove('border-emerald-400', 'bg-emerald-50', 'border-rose-400', 'bg-rose-50');
+
+        if (opt === 'C') {
+          lbl.classList.add('border-emerald-400', 'bg-emerald-50');
+          badge.className = 'text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800';
+          badge.textContent = '✓ Правильно';
+        } else if (chosen === opt) {
+          lbl.classList.add('border-rose-400', 'bg-rose-50');
+          badge.className = 'text-[11px] font-bold px-2 py-0.5 rounded bg-rose-100 text-rose-800';
+          badge.textContent = '✗ Ошибка';
+        } else {
+          badge.classList.add('hidden');
+        }
+      });
+      document.getElementById('expl_2').classList.remove('hidden');
+      document.getElementById('expl_arrow_2').textContent = '▼';
+      saveToStorage();
+    }
+
+    // ------------------------------------------
+    // Explanation Toggles
+    // ------------------------------------------
+    function toggleExplanation(step) {
+      const el = document.getElementById(`expl_${step}`);
+      const arrow = document.getElementById(`expl_arrow_${step}`);
+      if (!el) return;
+      const isHidden = el.classList.contains('hidden');
+      if (isHidden) {
+        el.classList.remove('hidden');
+        if (arrow) arrow.textContent = '▼';
+      } else {
+        el.classList.add('hidden');
+        if (arrow) arrow.textContent = '▶';
+      }
+    }
+
+    // ------------------------------------------
+    // Drawing Engine (Canvas with Mouse & Touch)
+    // ------------------------------------------
+    const canvases = {};
+
+    function initCanvas(step) {
+      const canvas = document.getElementById(`canvas_${step}`);
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+
+      canvases[step] = {
+        canvas: canvas,
+        ctx: ctx,
+        isDrawing: false,
+        tool: 'pen',
+        color: '#0f172a',
+        savedImage: null
+      };
+
+      function getPoint(e) {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        const scaleX = canvas.width / rect.width;
+        const scaleY = canvas.height / rect.height;
+        return {
+          x: (clientX - rect.left) * scaleX,
+          y: (clientY - rect.top) * scaleY
+        };
+      }
+
+      function startStroke(e) {
+        canvases[step].isDrawing = true;
+        const pt = getPoint(e);
+        ctx.beginPath();
+        ctx.moveTo(pt.x, pt.y);
+        if (e.type === 'touchstart' && e.cancelable) e.preventDefault();
+      }
+
+      function drawStroke(e) {
+        if (!canvases[step].isDrawing) return;
+        const pt = getPoint(e);
+        const item = canvases[step];
+
+        ctx.lineTo(pt.x, pt.y);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        if (item.tool === 'eraser') {
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 22;
+        } else {
+          ctx.strokeStyle = item.color;
+          ctx.lineWidth = 3;
+        }
+        ctx.stroke();
+        if (e.type === 'touchmove' && e.cancelable) e.preventDefault();
+      }
+
+      function endStroke() {
+        if (canvases[step].isDrawing) {
+          canvases[step].isDrawing = false;
+          saveToStorage();
+        }
+      }
+
+      canvas.addEventListener('mousedown', startStroke);
+      canvas.addEventListener('mousemove', drawStroke);
+      window.addEventListener('mouseup', endStroke);
+
+      canvas.addEventListener('touchstart', startStroke, { passive: false });
+      canvas.addEventListener('touchmove', drawStroke, { passive: false });
+      window.addEventListener('touchend', endStroke);
+    }
+
+    function resizeCanvas(step) {
+      if (!canvases[step]) initCanvas(step);
+      const item = canvases[step];
+      const c = item.canvas;
+      const rect = c.parentElement.getBoundingClientRect();
+      const newWidth = Math.floor(rect.width) || 700;
+
+      let snap = null;
+      if (c.width > 0 && c.height > 0) {
+        try { snap = item.ctx.getImageData(0, 0, c.width, c.height); } catch(e) {}
+      }
+
+      c.width = newWidth;
+      c.height = 200;
+
+      if (snap) {
+        try { item.ctx.putImageData(snap, 0, 0); } catch(e) {}
+      } else if (item.savedImage) {
+        const img = new Image();
+        img.onload = () => item.ctx.drawImage(img, 0, 0);
+        img.src = item.savedImage;
+      }
+    }
+
+    function setTool(step, tool) {
+      if (!canvases[step]) return;
+      canvases[step].tool = tool;
+      const btnPen = document.getElementById(`tool_${step}_pen`);
+      const btnEraser = document.getElementById(`tool_${step}_eraser`);
+
+      if (tool === 'pen') {
+        btnPen.className = 'px-2 py-0.5 rounded bg-indigo-600 text-white font-bold';
+        btnEraser.className = 'px-2 py-0.5 rounded bg-white text-slate-700 border border-slate-300';
+      } else {
+        btnEraser.className = 'px-2 py-0.5 rounded bg-indigo-600 text-white font-bold';
+        btnPen.className = 'px-2 py-0.5 rounded bg-white text-slate-700 border border-slate-300';
+      }
+    }
+
+    function setPenColor(step, color) {
+      if (!canvases[step]) return;
+      canvases[step].color = color;
+      canvases[step].tool = 'pen';
+      setTool(step, 'pen');
+
+      const colBlack = document.getElementById(`col_${step}_black`);
+      const colBlue = document.getElementById(`col_${step}_blue`);
+      const colRed = document.getElementById(`col_${step}_red`);
+
+      colBlack.classList.remove('ring-2', 'ring-indigo-500');
+      colBlue.classList.remove('ring-2', 'ring-indigo-500');
+      colRed.classList.remove('ring-2', 'ring-indigo-500');
+
+      if (color === '#0f172a') colBlack.classList.add('ring-2', 'ring-indigo-500');
+      if (color === '#2563eb') colBlue.classList.add('ring-2', 'ring-indigo-500');
+      if (color === '#dc2626') colRed.classList.add('ring-2', 'ring-indigo-500');
+    }
+
+    function clearCanvas(step) {
+      if (!canvases[step]) return;
+      const c = canvases[step].canvas;
+      canvases[step].ctx.clearRect(0, 0, c.width, c.height);
+      canvases[step].savedImage = null;
+      saveToStorage();
+    }
+
+    function setMode(step, mode) {
+      const wrapCanvas = document.getElementById(`wrapCanvas_${step}`);
+      const wrapText = document.getElementById(`wrapText_${step}`);
+      const btnCanvas = document.getElementById(`btnTabCanvas_${step}`);
+      const btnText = document.getElementById(`btnTabText_${step}`);
+
+      if (mode === 'canvas') {
+        wrapCanvas.classList.remove('hidden');
+        wrapText.classList.add('hidden');
+        btnCanvas.className = 'px-2 py-0.5 rounded bg-indigo-600 text-white font-bold';
+        btnText.className = 'px-2 py-0.5 rounded text-slate-600 font-semibold';
+        resizeCanvas(step);
+      } else {
+        wrapCanvas.classList.add('hidden');
+        wrapText.classList.remove('hidden');
+        btnText.className = 'px-2 py-0.5 rounded bg-indigo-600 text-white font-bold';
+        btnCanvas.className = 'px-2 py-0.5 rounded text-slate-600 font-semibold';
+      }
+    }
+
+    // ------------------------------------------
+    // Report Builder (Step 6)
+    // ------------------------------------------
+    function buildReport() {
+      const container = document.getElementById('reportContent');
+
+      // Step 1 summary
+      const s1Choices = [
+        { label: 'Образование связей', val: document.getElementById('s1_bonds').value, correct: 'weaker', textCorrect: 'более слабые связи' },
+        { label: 'Превращение энергии', val: document.getElementById('s1_energy').value, correct: 'kin_to_pot', textCorrect: 'кинетическая -> потенциальная' },
+        { label: 'Скорость молекул', val: document.getElementById('s1_speed').value, correct: 'decreased', textCorrect: 'уменьшилась' },
+        { label: 'Температура в колбе', val: document.getElementById('s1_temp').value, correct: 'decreased', textCorrect: 'уменьшилась' },
+        { label: 'Теплопередача', val: document.getElementById('s1_heat').value, correct: 'absorbed', textCorrect: 'поглощается из среды' }
+      ];
+
+      let s1Score = 0;
+      let s1Html = '<div class="space-y-1 mt-1">';
+      s1Choices.forEach(c => {
+        const isOk = (c.val === c.correct);
+        if (isOk) s1Score++;
+        s1Html += `<div class="flex items-center justify-between py-0.5 border-b border-slate-100">
+          <span class="text-slate-600">${c.label}:</span>
+          <span class="font-bold ${isOk ? 'text-emerald-700' : 'text-rose-600'}">
+            ${c.val ? (isOk ? '✓ Верно' : '✗ Ошибка') : 'Не выбрано'} (${c.textCorrect})
+          </span>
+        </div>`;
+      });
+      s1Html += '</div>';
+
+      // Step 2 summary
+      const q2Chosen = selectedStep2 || (document.querySelector('input[name="q2_radio"]:checked') || {}).value || 'Не выбран';
+      const q2Ok = (q2Chosen === 'C');
+
+      // Canvas thumbnails
+      const getCanvasThumb = (st) => {
+        if (canvases[st] && canvases[st].canvas) {
+          const url = canvases[st].canvas.toDataURL();
+          return `<div class="mt-1 border border-slate-200 rounded p-1 bg-white inline-block">
+            <img src="${url}" class="max-h-24 rounded border border-slate-100" alt="Рисунок ${st}">
+          </div>`;
+        }
+        return '<span class="text-slate-400 italic">Холст пуст</span>';
+      };
+
+      const getWorkText = (st) => {
+        const txt = (document.getElementById(`txtWork_${st}`) || {}).value;
+        return txt ? `<pre class="mt-1 p-2 bg-slate-50 border border-slate-200 rounded text-xs font-mono whitespace-pre-wrap">${txt}</pre>` : '';
+      };
+
+      container.innerHTML = `
+        <!-- Card 1 -->
+        <div class="p-3 bg-slate-50 border border-slate-200 rounded-lg">
+          <div class="flex items-center justify-between font-bold text-slate-800">
+            <span>Задание 1: Термодинамика в закрытой колбе</span>
+            <span class="px-2 py-0.5 rounded text-xs ${s1Score === 5 ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+              Результат: ${s1Score} из 5
+            </span>
+          </div>
+          ${s1Html}
+        </div>
+
+        <!-- Card 2 -->
+        <div class="p-3 bg-slate-50 border border-slate-200 rounded-lg">
+          <div class="flex items-center justify-between font-bold text-slate-800">
+            <span>Задание 2: Образование ковалентной связи F<sub>2</sub></span>
+            <span class="px-2 py-0.5 rounded text-xs ${q2Ok ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+              ${q2Ok ? '✓ Верно (Вариант В)' : '✗ Ошибка (Вариант ' + q2Chosen + ')'}
+            </span>
+          </div>
+          <p class="text-slate-600 mt-1">Правильный ответ: <strong>В. Экзотермический процесс, &Delta;H &lt; 0</strong> (при образовании связи выделяется энергия).</p>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="p-3 bg-slate-50 border border-slate-200 rounded-lg">
+          <div class="font-bold text-slate-800 mb-1">Задание 3: Горение сульфида свинца(II)</div>
+          <div class="text-slate-700"><strong>Ваш ответ:</strong> <span class="font-mono bg-white px-2 py-0.5 rounded border border-slate-200">${document.getElementById('ans_3').value || 'нет ответа'}</span></div>
+          <div class="text-slate-700 mt-1"><strong>Эталон:</strong> <span class="font-mono text-emerald-700">2PbS(тв) + 3O<sub>2</sub>(г) = 2PbO(тв) + 2SO<sub>2</sub>(г); &Delta;H = -826,3 кДж</span></div>
+          <div class="mt-2 text-slate-600"><strong>Решение с холста / текст:</strong></div>
+          ${getCanvasThumb(3)}
+          ${getWorkText(3)}
+        </div>
+
+        <!-- Card 4 -->
+        <div class="p-3 bg-slate-50 border border-slate-200 rounded-lg">
+          <div class="font-bold text-slate-800 mb-1">Задание 4: Закон Гесса для реакции Mg + H<sub>2</sub>SO<sub>4</sub></div>
+          <div class="text-slate-700"><strong>Ваш ответ:</strong> <span class="font-mono bg-white px-2 py-0.5 rounded border border-slate-200">${document.getElementById('ans_4').value || 'нет ответа'}</span></div>
+          <div class="text-slate-700 mt-1"><strong>Эталон:</strong> <span class="font-mono text-emerald-700">&Delta;H = -376 кДж</span></div>
+          <div class="mt-2 text-slate-600"><strong>Решение с холста / текст:</strong></div>
+          ${getCanvasThumb(4)}
+          ${getWorkText(4)}
+        </div>
+
+        <!-- Card 5 -->
+        <div class="p-3 bg-slate-50 border border-slate-200 rounded-lg">
+          <div class="font-bold text-slate-800 mb-1">Задание 5: Калориметрия грецкого ореха</div>
+          <div class="text-slate-700"><strong>Ваш ответ:</strong> <span class="font-mono bg-white px-2 py-0.5 rounded border border-slate-200">${document.getElementById('ans_5').value || 'нет ответа'}</span></div>
+          <div class="text-slate-700 mt-1"><strong>Эталон:</strong> <span class="font-mono text-emerald-700">3135 кДж / 100 г</span></div>
+          <div class="mt-2 text-slate-600"><strong>Решение с холста / текст:</strong></div>
+          ${getCanvasThumb(5)}
+          ${getWorkText(5)}
+        </div>
+      `;
+    }
+
+    // ------------------------------------------
+    // Storage & Persistence
+    // ------------------------------------------
+    const LOCAL_KEY = 'thermo_state_app_v4';
+
+    function saveToStorage() {
+      const payload = {
+        s1_bonds: document.getElementById('s1_bonds').value,
+        s1_energy: document.getElementById('s1_energy').value,
+        s1_speed: document.getElementById('s1_speed').value,
+        s1_temp: document.getElementById('s1_temp').value,
+        s1_heat: document.getElementById('s1_heat').value,
+        step2_choice: selectedStep2,
+        ans_3: document.getElementById('ans_3').value,
+        txtWork_3: document.getElementById('txtWork_3').value,
+        ans_4: document.getElementById('ans_4').value,
+        txtWork_4: document.getElementById('txtWork_4').value,
+        ans_5: document.getElementById('ans_5').value,
+        txtWork_5: document.getElementById('txtWork_5').value,
+        canvases: {}
+      };
+
+      [3, 4, 5].forEach(st => {
+        if (canvases[st] && canvases[st].canvas) {
+          try {
+            payload.canvases[st] = canvases[st].canvas.toDataURL();
+          } catch(e) {}
+        }
+      });
+
+      localStorage.setItem(LOCAL_KEY, JSON.stringify(payload));
+    }
+
+    function loadFromStorage() {
+      const raw = localStorage.getItem(LOCAL_KEY);
+      if (!raw) return;
+      try {
+        const d = JSON.parse(raw);
+        ['s1_bonds', 's1_energy', 's1_speed', 's1_temp', 's1_heat', 'ans_3', 'txtWork_3', 'ans_4', 'txtWork_4', 'ans_5', 'txtWork_5'].forEach(id => {
+          if (d[id] !== undefined) {
+            const el = document.getElementById(id);
+            if (el) el.value = d[id];
+          }
+        });
+
+        if (d.step2_choice) {
+          selectRadio(d.step2_choice);
+        }
+
+        if (d.canvases) {
+          [3, 4, 5].forEach(st => {
+            if (d.canvases[st]) {
+              if (!canvases[st]) initCanvas(st);
+              canvases[st].savedImage = d.canvases[st];
+              const img = new Image();
+              img.onload = () => canvases[st].ctx.drawImage(img, 0, 0);
+              img.src = d.canvases[st];
+            }
+          });
+        }
+      } catch(e) {}
+    }
+
+    document.querySelectorAll('input, select, textarea').forEach(el => {
+      el.addEventListener('input', saveToStorage);
+      el.addEventListener('change', saveToStorage);
+    });
+
+    // ------------------------------------------
+    // Popup Calculator Logic
+    // ------------------------------------------
+    const calcWidget = document.getElementById('calcWidget');
+    let calcVal = '0';
+
+    function toggleCalc() {
+      calcWidget.classList.toggle('hidden');
+    }
+
+    function calcInput(ch) {
+      if (calcVal === '0' && ch !== '.') {
+        calcVal = ch;
+      } else {
+        calcVal += ch;
+      }
+      document.getElementById('calcDisplay').textContent = calcVal;
+    }
+
+    function calcClear() {
+      calcVal = '0';
+      document.getElementById('calcDisplay').textContent = '0';
+    }
+
+    function calcEqual() {
+      try {
+        const sanitized = calcVal.replace(/[^0-9+\-*/.()]/g, '');
+        const res = Function(`'use strict'; return (${sanitized})`)();
+        calcVal = String(Number.isFinite(res) ? Math.round(res * 100000) / 100000 : '0');
+        document.getElementById('calcDisplay').textContent = calcVal;
+      } catch(e) {
+        document.getElementById('calcDisplay').textContent = 'Ошибка';
+        calcVal = '0';
+      }
+    }
+
+    // ------------------------------------------
+    // App Initialization
+    // ------------------------------------------
+    window.addEventListener('load', () => {
+      [3, 4, 5].forEach(st => initCanvas(st));
+      renderCurrentStep();
+      loadFromStorage();
+      window.addEventListener('resize', () => {
+        if (currentStep >= 3 && currentStep <= 5) resizeCanvas(currentStep);
+      });
+    });
+  </script>
+</body>
+</html>
